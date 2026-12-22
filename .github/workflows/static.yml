@@ -27,7 +27,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Refresh latest videos
+      - name: Refresh latest videos (daily run only; pushes already carry fresh latest.json from the autopilot)
+        if: github.event_name == 'schedule'
         run: python fetch_latest.py || echo "Feed unavailable, keeping committed latest.json"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
