@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extras — Dino Ringov</title>
+<meta name="description" content="Extras from ringovinc.com: Skopje weather and news, Wizz Air departures from Skopje, Dota 2 heroes, and emergency numbers for North Macedonia.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Same calm look as the home page: white, navy, soft grey cards. No animation. */
+  :root {
+    --navy: #192f50; --ink: #1f2f47; --muted: #5d6b80; --line: #e2e6ed; --soft: #f2f4f7; --soft-2: #e9edf3;
+    --red: #c81e1e; --font: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { margin: 0; background: #fff; color: var(--ink); font-family: var(--font); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  img { max-width: 100%; display: block; }
+  p { margin: 0; }
+  .wrap { width: min(70rem, 100% - 2.5rem); margin-inline: auto; }
+  h1, h2, h3 { margin: 0; color: var(--navy); font-weight: 500; line-height: 1.15; }
+  h1 { font-size: clamp(2rem, 5vw, 2.6rem); }
+  h2 { font-size: clamp(1.35rem, 2.6vw, 1.65rem); }
+  h3 { font-size: 1.05rem; }
+  .label { color: var(--muted); font-size: .8rem; font-weight: 500; }
+  .muted { color: var(--muted); }
+  .small { font-size: .85rem; }
+  :focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; border-radius: 6px; }
+
+  /* Header */
+  .top { position: sticky; top: 0; z-index: 10; background: #fff; box-shadow: 0 1px 0 var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 1.5rem; min-height: 4.2rem; }
+  .brand { display: inline-flex; flex-direction: column; text-decoration: none; color: var(--navy); line-height: 1; }
+  .brand b { font: 700 1.3rem/1 var(--font); letter-spacing: -.02em; }
+  .brand small { font: 500 .66rem/1 var(--font); color: var(--muted); margin-top: 5px; letter-spacing: .04em; }
+  .nav { display: flex; gap: .2rem; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+  .nav a { text-decoration: none; color: var(--navy); font-size: .9rem; font-weight: 500; padding: .4rem .75rem; border-radius: 999px; white-space: nowrap; }
+  .nav a:hover { background: var(--soft); }
+  .nav a.sos-link { color: var(--red); }
+  .sub { display: inline-flex; align-items: center; min-height: 2.4rem; padding: 0 1rem; border-radius: 999px; background: #e5002b; color: #fff; font-weight: 600; font-size: .88rem; text-decoration: none; white-space: nowrap; }
+  @media (max-width: 760px) { .nav { display: none; } .sub { margin-left: auto; } }
+
+  /* Buttons and chips */
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chip { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.4rem; padding: 0 1rem; border-radius: 999px; background: var(--soft); border: 0; color: var(--navy); font: 500 .9rem var(--font); text-decoration: none; cursor: pointer; }
+  .chip:hover { background: var(--soft-2); }
+  .chip:disabled { cursor: default; opacity: .7; }
+  .chip[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  .ico { width: 1rem; height: 1rem; border-radius: 3px; flex: none; object-fit: contain; }
+  svg.ico { color: var(--navy); }
+
+  /* Layout */
+  .intro { padding: 2.6rem 0 1.4rem; }
+  .intro .lede { margin-top: .7rem; max-width: 40rem; color: var(--muted); font-size: 1.05rem; }
+  section { padding: 2.2rem 0; border-top: 1px solid var(--line); }
+  .head { margin-bottom: 1.1rem; }
+  .head p.muted { margin-top: .35rem; max-width: 40rem; }
+  .card { background: var(--soft); border-radius: var(--r); padding: 1.3rem 1.4rem; }
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+
+  /* Weather */
+  .weather { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+  @media (max-width: 760px) { .weather { grid-template-columns: 1fr; } }
+  .temp { display: flex; align-items: baseline; gap: .8rem; margin-top: .4rem; }
+  .temp b { font: 500 3rem/1 var(--font); color: var(--navy); }
+  .temp span { color: var(--ink); font-size: 1.05rem; }
+  .wx-rows { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .3rem; color: var(--muted); font-size: .93rem; }
+  .wx-rows strong { color: var(--ink); font-weight: 500; }
+
+  /* News lists */
+  .news h3 { display: flex; align-items: center; gap: .5rem; }
+  .news ul { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .55rem; }
+  .news li a { text-decoration: none; font-size: .93rem; line-height: 1.4; }
+  .news li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .news .more { display: inline-block; margin-top: .9rem; font-size: .88rem; font-weight: 600; color: var(--navy); text-decoration: none; }
+  .news-grid:empty { display: none; }
+  .partners { margin-top: 1rem; }
+  .partner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; text-decoration: none; }
+  .partner:hover { background: var(--soft-2); }
+  .partner span { color: var(--muted); font-size: .9rem; }
+  .partner b { color: var(--navy); font-weight: 600; }
+
+  /* Video screens */
+  .tvs { display: grid; gap: 1.2rem; grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .tvs { grid-template-columns: 1fr 1fr; } .tvs .big { grid-column: 1 / -1; } }
+  .tvs figure { margin: 0; }
+  .screen { position: relative; aspect-ratio: 16/9; background: #000; border-radius: var(--r); overflow: hidden; }
+  .screen iframe, .facade { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .facade { padding: 0; cursor: pointer; background: #000; }
+  .facade img { width: 100%; height: 100%; object-fit: cover; }
+  .play { position: absolute; left: 50%; top: 50%; width: 3.6rem; height: 3.6rem; margin: -1.8rem 0 0 -1.8rem; border-radius: 50%; background: #fff; }
+  .play::after { content: ""; position: absolute; left: 1.4rem; top: 1.08rem; border-style: solid; border-width: .72rem 0 .72rem 1.1rem; border-color: transparent transparent transparent var(--navy); }
+  figcaption { margin-top: .6rem; font-size: .88rem; color: var(--muted); }
+  figcaption strong { display: block; color: var(--navy); font-weight: 500; font-size: 1rem; }
+
+  /* Flights */
+  .flights { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .5rem; list-style: none; margin: 0; padding: 0; }
+  .flights li { background: var(--soft); border-radius: 10px; padding: .65rem .9rem; }
+  .flights b { display: block; color: var(--navy); font-weight: 500; }
+  .flights span { font-size: .82rem; color: var(--muted); }
+
+  /* Heroes */
+  .hero-view { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  @media (max-width: 760px) { .hero-view { grid-template-columns: 1fr; } }
+  .hero-pic { position: relative; aspect-ratio: 16/10; border-radius: var(--r); overflow: hidden; background: var(--soft); }
+  .hero-pic img, .hero-pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .hero-pic img { object-fit: cover; }
+  .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: .5rem; margin-top: 1rem; }
+  .hero-btn { padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; background: var(--soft); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .hero-btn img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+  .hero-btn span { display: block; padding: .3rem .5rem; font-size: .8rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero-btn:hover { background: var(--soft-2); }
+  .hero-btn[aria-pressed="true"] { border-color: var(--navy); }
+
+  /* Emergency */
+  .sos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: .6rem; }
+  .sos { display: flex; align-items: center; gap: .8rem; padding: .85rem 1rem; border-radius: 12px; background: #fdeeee; color: var(--ink); text-decoration: none; }
+  .sos:hover { background: #fbe0e0; }
+  .sos b { font-size: 1.6rem; line-height: 1; color: var(--red); min-width: 2.6ch; font-variant-numeric: tabular-nums; }
+  .sos span { display: flex; flex-direction: column; font-weight: 500; font-size: .92rem; }
+  .sos small { font-weight: 400; color: var(--muted); font-size: .78rem; }
+  .sos.main { grid-column: 1 / -1; background: var(--red); color: #fff; }
+  .sos.main:hover { background: #a91818; }
+  .sos.main b { color: #fff; font-size: 2.1rem; }
+  .sos.main small { color: #fde2e2; }
+
+  .group + .group { margin-top: 1.4rem; }
+  footer { background: var(--soft); margin-top: 1.5rem; padding: 2rem 0 3rem; color: var(--muted); font-size: .88rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+  footer a { color: var(--navy); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><b>Dino Ringov</b><small>EXTRAS · SKOPJE</small></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="./">← Home</a>
+      <a href="#weather">Weather</a>
+      <a href="#news">News</a>
+      <a href="#screens">Screens</a>
+      <a href="#fly">Fly</a>
+      <a href="#play">Heroes</a>
+      <a href="#find">Find</a>
+      <a href="#sos" class="sos-link">SOS</a>
+    </nav>
+    <a class="sub" href="https://www.youtube.com/@DinoRingovAI?sub_confirmation=1" target="_blank" rel="noopener noreferrer">Subscribe</a>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <div class="intro">
+    <p class="label">Skopje · North Macedonia</p>
+    <h1>Extras</h1>
+    <p class="lede">Weather, news, flights out of Skopje, Dota 2 heroes and emergency numbers. The music lives on the <a href="./">home page</a>.</p>
+  </div>
+
+  <section id="weather" aria-labelledby="wx-title">
+    <div class="weather">
+      <div class="card" aria-live="polite">
+        <p class="label" id="wx-place">Skopje</p>
+        <h2 id="wx-title" class="visually-hidden" style="position:absolute;left:-9999px">Weather</h2>
+        <div class="temp"><b id="wx-temp">—</b><span id="wx-desc">Loading the weather…</span></div>
+        <ul class="wx-rows">
+          <li id="wx-feel"></li>
+          <li id="wx-today"></li>
+          <li id="wx-tomorrow"></li>
+        </ul>
+        <p class="small muted" style="margin-top:1rem">Live data: Open-Meteo</p>
+      </div>
+      <div>
+        <h3>Forecast</h3>
+        <p class="muted small" style="margin:.3rem 0 .9rem">Shows Skopje, or your city if your browser's time zone points to one. Press the button for your exact spot.</p>
+        <div class="chips">
+          <button class="chip" type="button" id="wx-locate">Use my location</button>
+          <a class="chip" id="wx-msn" href="https://www.msn.com/en-us/weather/forecast/in-Skopje,Skopje" target="_blank" rel="noopener noreferrer"><img class="ico" src="media/icons/msn.com.webp" alt="" width="32" height="32">MSN Weather</a>
+          <a class="chip" id="wx-accu" href="https://www.accuweather.com/en/search-locations?query=Skopje" target="_blank" rel="noopener noreferrer"><img class="ico" src="media/icons/accuweather.com.webp" alt="" width="32" height="32">AccuWeather</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="news" aria-labelledby="news-title">
+    <div class="head">
+      <h2 id="news-title">Headlines</h2>
+      <p class="muted">From CNN, BBC News and TIME.mk, refreshed every 30 minutes.</p>
+    </div>
+    <div class="grid news-grid" id="news-grid"></div>
+    <div class="grid partners">
+      <a class="card partner" href="https://osa.com.mk/?lang=en" target="_blank" rel="noopener noreferrer"><div><b>OSA Security</b><br><span>Guards, alarms and CCTV in Skopje</span></div><span>osa.com.mk ↗</span></a>
+      <a class="card partner" href="https://www.temu.com/" target="_blank" rel="noopener noreferrer"><div><b>Temu</b><br><span>Deals and free-delivery offers</span></div><span>temu.com ↗</span></a>
+    </div>
+  </section>
+
+  <section id="screens" aria-labelledby="screens-title">
+    <div class="head"><h2 id="screens-title">More screens</h2></div>
+    <div class="tvs">
+      <figure class="big">
+        <div class="screen">
+          <button class="facade" type="button" data-yt="zAGVQLHvwOY" aria-label="Play Joker, final trailer, by Warner Bros.">
+            <img src="https://i.ytimg.com/vi/zAGVQLHvwOY/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
+            <span class="play" aria-hidden="true"></span>
+          </button>
+        </div>
+        <figcaption><strong>Joker</strong>Final trailer. Video by <a href="https://www.youtube.com/@WarnerBros" target="_blank" rel="noopener noreferrer">Warner Bros.</a></figcaption>
+      </figure>
+      <figure>
+        <div class="screen">
+          <button class="facade" type="button" data-yt="BorKVKOPeW0" aria-label="Play Mortal Kombat 11, Scorpion fatalities, by CJR Gaming">
+            <img src="https://i.ytimg.com/vi/BorKVKOPeW0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+            <span class="play" aria-hidden="true"></span>
+          </button>
+        </div>
+        <figcaption><strong>Mortal Kombat</strong>Mortal Kombat 11 · Scorpion fatalities. Video by <a href="https://www.youtube.com/@CJRGaming95" target="_blank" rel="noopener noreferrer">CJR Gaming</a></figcaption>
+      </figure>
+      <figure>
+        <div class="screen">
+          <button class="facade" type="button" data-yt="MOra-v2wCEA" data-start="30" aria-label="Play Alien vs. Predator, Predator history on Earth, by Cyber Chaos Crew">
+            <img src="https://i.ytimg.com/vi/MOra-v2wCEA/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+            <span class="play" aria-hidden="true"></span>
+          </button>
+        </div>
+        <figcaption><strong>Alien vs. Predator</strong>Predator history on Earth. Video by <a href="https://www.youtube.com/@CyberChaosCrew" target="_blank" rel="noopener noreferrer">Cyber Chaos Crew</a></figcaption>
+      </figure>
+      <figure>
+        <div class="screen">
+          <button class="facade" type="button" data-yt="pUzN_dHUauU" data-start="2787" aria-label="Play Ida Engberg in The Lab IBZ, by Mixmag">
+            <img src="https://i.ytimg.com/vi/pUzN_dHUauU/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+            <span class="play" aria-hidden="true"></span>
+          </button>
+        </div>
+        <figcaption><strong>Ida Engberg</strong>The Lab IBZ · starts at 46:27. Video by <a href="https://www.youtube.com/@Mixmag" target="_blank" rel="noopener noreferrer">Mixmag</a></figcaption>
+      </figure>
+      <figure>
+        <div class="screen">
+          <button class="facade" type="button" data-yt="kR84ccGSfKE" aria-label="Play Micka Lifa, Auto Škola, official music video, by Surreal">
+            <img src="https://i.ytimg.com/vi/kR84ccGSfKE/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">
+            <span class="play" aria-hidden="true"></span>
+          </button>
+        </div>
+        <figcaption><strong>Auto Škola</strong>Micka Lifa · official music video. Video by <a href="https://www.youtube.com/@surrealfyd011" target="_blank" rel="noopener noreferrer">Surreal</a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="fly" aria-labelledby="fly-title">
+    <div class="head">
+      <p class="label">Wizz Air · Skopje SKP · <span id="skp-time"></span></p>
+      <h2 id="fly-title">Fly out of Macedonia</h2>
+    </div>
+    <ul class="flights" id="flights"></ul>
+    <div class="chips" style="margin-top:1rem">
+      <a class="chip" href="https://wizzair.com/en-gb" target="_blank" rel="noopener noreferrer">Book a flight</a>
+      <a class="chip" href="https://wizzair.com/en-gb/flights/timetable" target="_blank" rel="noopener noreferrer">Wizz Air timetable</a>
+    </div>
+    <p class="muted small" style="margin-top:1rem">Destinations Wizz Air and Skopje airport announced for 2026. Some are seasonal and routes change, so check dates when you book. ringovinc.com isn't affiliated with Wizz Air.</p>
+  </section>
+
+  <section id="play" aria-labelledby="play-title">
+    <div class="head">
+      <p class="label">Steam · Dota 2</p>
+      <h2 id="play-title">Heroes</h2>
+      <p class="muted">Pick a hero to see its animated model.</p>
+    </div>
+    <div class="hero-view">
+      <div class="hero-pic" id="hero-pic"></div>
+      <div>
+        <p class="label">Dota 2 hero</p>
+        <h3 id="hero-name" style="font-size:1.8rem;margin-top:.2rem">Juggernaut</h3>
+        <div class="chips" style="margin-top:1rem">
+          <a class="chip" href="https://store.steampowered.com/app/570/Dota_2/" target="_blank" rel="noopener noreferrer">Play free on Steam</a>
+          <a class="chip" href="https://www.dota2.com/heroes" target="_blank" rel="noopener noreferrer">All heroes</a>
+          <a class="chip" href="https://steamcommunity.com/id/ringovinc/" target="_blank" rel="noopener noreferrer">My Steam</a>
+          <a class="chip" href="https://www.unrealengine.com/" target="_blank" rel="noopener noreferrer">Unreal Engine</a>
+        </div>
+      </div>
+    </div>
+    <div class="roster" id="roster" aria-label="Choose a hero"></div>
+    <p class="muted small" style="margin-top:1rem">Dota 2 hero models and artwork © Valve Corporation, shown from Valve's own servers. ringovinc.com isn't affiliated with Valve or Epic Games.</p>
+  </section>
+
+  <section id="sos" aria-labelledby="sos-title">
+    <div class="head">
+      <p class="label">Emergency</p>
+      <h2 id="sos-title">Emergency numbers · North Macedonia</h2>
+      <p class="muted">Tap a number to call it from your phone. Calls are free.</p>
+    </div>
+    <div class="sos-grid">
+      <a class="sos main" href="tel:112" aria-label="Call 112, general emergency"><b>112</b><span>Emergency<small>Any emergency · Итен повик</small></span></a>
+      <a class="sos" href="tel:192" aria-label="Call 192, police"><b>192</b><span>Police<small>Полиција</small></span></a>
+      <a class="sos" href="tel:193" aria-label="Call 193, fire brigade"><b>193</b><span>Fire<small>Пожарна</small></span></a>
+      <a class="sos" href="tel:194" aria-label="Call 194, ambulance"><b>194</b><span>Ambulance<small>Брза помош</small></span></a>
+      <a class="sos" href="tel:196" aria-label="Call 196, AMSM road help"><b>196</b><span>Road help<small>AMSM · Помош на пат</small></span></a>
+    </div>
+  </section>
+
+  <section id="find" aria-labelledby="find-title">
+    <div class="head">
+      <p class="label">Find us</p>
+      <h2 id="find-title">Skopje, North Macedonia</h2>
+      <p class="muted">Open it in your maps app.</p>
+    </div>
+    <div class="group">
+      <div class="chips">
+        <a class="chip" href="https://www.google.com/maps/search/?api=1&amp;query=Skopje%2C%20North%20Macedonia" target="_blank" rel="noopener noreferrer">Google Maps</a>
+        <a class="chip" href="https://maps.apple.com/?q=Skopje%2C%20North%20Macedonia" target="_blank" rel="noopener noreferrer">Apple Maps</a>      </div>
+    </div>
+    <div class="group">
+      <p class="muted" style="margin-bottom:.75rem">Feeling dizzy or unwell? Directions to the Psychiatric Hospital in Skopje:</p>
+      <div class="chips">
+        <a class="chip" href="https://www.google.com/maps/dir/?api=1&amp;destination=Psihijatriska%20bolnica%20Skopje" target="_blank" rel="noopener noreferrer">JZU Psihijatrija directions</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© Ringov Inc · Dino Ringov · Skopje · <a href="./">Home</a></p>
+    <p><a href="apps/privacy.html">Apps privacy</a> · <a href="dinoringovtv/privacy.html">DinoRingovTV privacy</a></p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+
+  // Video screens: swap the thumbnail for the player only when someone presses play.
+  for (const button of document.querySelectorAll(".facade")) {
+    button.addEventListener("click", () => {
+      const player = document.createElement("iframe");
+      player.allow = allow; player.allowFullscreen = true;
+      player.title = button.getAttribute("aria-label").replace(/^Play /, "");
+      player.src = "https://www.youtube-nocookie.com/embed/" + button.dataset.yt + "?rel=0&modestbranding=1&playsinline=1&autoplay=1"
+        + (button.dataset.start ? "&start=" + button.dataset.start : "");
+      button.replaceWith(player);
+    });
+  }
+
+  // Weather: Skopje, or the city in the browser's time zone, or the exact spot after "Use my location". Data from Open-Meteo.
+  (function weather() {
+    const words = { 0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Freezing fog",
+      51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle",
+      61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain",
+      71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains", 80: "Rain showers", 81: "Rain showers", 82: "Heavy showers",
+      85: "Snow showers", 86: "Heavy snow showers", 95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Thunderstorm with hail" };
+    const deg = (n) => Math.round(n) + "°";
+    let place = { name: "Skopje", lat: 41.9981, lon: 21.4254, exact: false }, seq = 0;
+    const locate = $("wx-locate");
+    function links() {
+      const q = place.exact ? place.lat.toFixed(3) + "," + place.lon.toFixed(3) : place.name;
+      $("wx-accu").href = "https://www.accuweather.com/en/search-locations?query=" + encodeURIComponent(q);
+      $("wx-msn").href = place.exact ? "https://www.msn.com/en-us/weather/forecast" : "https://www.msn.com/en-us/weather/forecast/in-" + encodeURIComponent(place.name);
+    }
+    function load() {
+      const mine = ++seq; links();
+      $("wx-place").textContent = place.name;
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=" + place.lat.toFixed(4) + "&longitude=" + place.lon.toFixed(4) + "&timezone=auto&forecast_days=2"
+        + "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min";
+      fetch(url).then((r) => r.json()).then((d) => {
+        if (mine !== seq) return;
+        const c = d.current, day = d.daily;
+        $("wx-temp").textContent = deg(c.temperature_2m) + "C";
+        $("wx-desc").textContent = words[c.weather_code] || "";
+        $("wx-feel").innerHTML = "Feels like <strong></strong> · Wind " + Math.round(c.wind_speed_10m) + " km/h · Humidity " + c.relative_humidity_2m + "%";
+        $("wx-feel").querySelector("strong").textContent = deg(c.apparent_temperature);
+        $("wx-today").textContent = "Today " + deg(day.temperature_2m_max[0]) + " / " + deg(day.temperature_2m_min[0]);
+        $("wx-tomorrow").textContent = "Tomorrow " + deg(day.temperature_2m_max[1]) + " / " + deg(day.temperature_2m_min[1]) + ", " + (words[day.weather_code[1]] || "").toLowerCase();
+      }).catch(() => { $("wx-desc").textContent = "Weather is unavailable right now."; });
+    }
+    function exact() {
+      if (!navigator.geolocation) return;
+      locate.textContent = "Finding you…";
+      navigator.geolocation.getCurrentPosition((pos) => {
+        place = { name: "Your location", lat: pos.coords.latitude, lon: pos.coords.longitude, exact: true };
+        locate.textContent = "Using your location"; locate.disabled = true; load();
+      }, () => { locate.textContent = "Use my location"; }, { maximumAge: 30 * 60e3, timeout: 15000 });
+    }
+    function guess() {
+      let tz = "";
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+      const city = tz.includes("/") ? tz.split("/").pop().replace(/_/g, " ") : "";
+      if (!city || tz === "Europe/Skopje") return Promise.resolve();
+      return fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=" + encodeURIComponent(city))
+        .then((r) => r.json()).then((g) => {
+          const hit = g.results && g.results[0];
+          if (hit && hit.timezone === tz && !place.exact) place = { name: hit.name, lat: hit.latitude, lon: hit.longitude, exact: false };
+        }).catch(() => {});
+    }
+    locate.addEventListener("click", exact);
+    load();
+    guess().then(() => { if (place.name !== "Skopje") load(); });
+    if (navigator.permissions && navigator.geolocation) {
+      navigator.permissions.query({ name: "geolocation" }).then((s) => { if (s.state === "granted") exact(); }).catch(() => {});
+    }
+    setInterval(() => { if (!document.hidden) load(); }, 15 * 60e3);
+  })();
+
+  // Headlines: CNN, BBC News and TIME.mk, refreshed every 30 minutes by a GitHub Action. Five per source.
+  (function news() {
+    const box = $("news-grid");
+    const sources = [
+      { key: "cnn", name: "CNN", home: "https://edition.cnn.com/", icon: "cnn.com" },
+      { key: "bbc", name: "BBC News", home: "https://www.bbc.com/news", icon: "bbc.co.uk" },
+      { key: "timemk", name: "TIME.mk", home: "https://time.mk/", icon: "time.mk" }
+    ];
+    const live = "https://raw.githubusercontent.com/4429j6vmn4-lgtm/ringovinc.com/news/news.json?t=" + Math.floor(Date.now() / 3e5);
+    const get = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    get(live).catch(() => get("news.json")).then((data) => {
+      for (const s of sources) {
+        const items = (data[s.key] || []).filter((i) => /^https?:\/\//.test(i.link)).slice(0, 5);
+        if (!items.length) continue;
+        const card = document.createElement("div");
+        card.className = "card news";
+        card.innerHTML = '<h3><img class="ico" src="media/icons/' + s.icon + '.webp" alt="" width="32" height="32"></h3><ul></ul><a class="more" target="_blank" rel="noopener noreferrer"></a>';
+        card.querySelector("h3").append(s.name);
+        const ul = card.querySelector("ul");
+        for (const item of items) {
+          const li = document.createElement("li"), a = document.createElement("a");
+          a.href = item.link; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = item.title;
+          li.appendChild(a); ul.appendChild(li);
+        }
+        const more = card.querySelector(".more"); more.href = s.home; more.textContent = "More on " + s.name + " ↗";
+        box.appendChild(card);
+      }
+    }).catch(() => {});
+  })();
+
+  // Wizz Air destinations from Skopje named in 2026 announcements, and the time in Skopje.
+  (function flights() {
+    const places = [["Budapest", "Hungary"], ["Naples", "Italy"], ["Milan", "Italy"], ["Wrocław", "Poland"],
+      ["Katowice", "Poland"], ["Barcelona", "Spain"], ["Lyon", "France"], ["Stuttgart", "Germany"],
+      ["Dortmund", "Germany"], ["Brussels", "Belgium"], ["Paris", "France"], ["Berlin", "Germany"],
+      ["Malta", "Malta"], ["Larnaca", "Cyprus"], ["Stockholm", "Sweden"], ["Zurich", "Switzerland"]];
+    const ul = $("flights");
+    for (const [city, country] of places) {
+      const li = document.createElement("li");
+      li.innerHTML = "<b></b><span></span>";
+      li.querySelector("b").textContent = city; li.querySelector("span").textContent = country;
+      ul.appendChild(li);
+    }
+    const time = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Skopje", hour: "2-digit", minute: "2-digit" });
+    const tick = () => { $("skp-time").textContent = "Skopje time " + time.format(new Date()); };
+    tick(); setInterval(tick, 30000);
+  })();
+
+  // Dota 2 heroes: a still portrait first; the official animated model loads only after a click.
+  (function heroes() {
+    const cdn = "https://cdn.cloudflare.steamstatic.com/apps/dota2/";
+    const list = [["juggernaut", "Juggernaut"], ["invoker", "Invoker"], ["pudge", "Pudge"],
+      ["antimage", "Anti-Mage"], ["axe", "Axe"], ["phantom_assassin", "Phantom Assassin"],
+      ["crystal_maiden", "Crystal Maiden"], ["lina", "Lina"], ["sniper", "Sniper"], ["drow_ranger", "Drow Ranger"],
+      ["sven", "Sven"], ["earthshaker", "Earthshaker"], ["lion", "Lion"], ["zuus", "Zeus"],
+      ["windrunner", "Windranger"], ["queenofpain", "Queen of Pain"], ["nevermore", "Shadow Fiend"], ["slark", "Slark"],
+      ["tiny", "Tiny"], ["mirana", "Mirana"], ["legion_commander", "Legion Commander"], ["void_spirit", "Void Spirit"],
+      ["bristleback", "Bristleback"], ["faceless_void", "Faceless Void"], ["templar_assassin", "Templar Assassin"],
+      ["storm_spirit", "Storm Spirit"], ["ember_spirit", "Ember Spirit"], ["kunkka", "Kunkka"]];
+    const safari = /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent);
+    const pic = $("hero-pic"), name = $("hero-name"), roster = $("roster");
+    const still = (h) => { pic.innerHTML = '<img src="' + cdn + "images/dota_react/heroes/" + h[0] + '.png" alt="" width="256" height="144" decoding="async">'; };
+    function pick(h, animate) {
+      name.textContent = h[1];
+      for (const b of roster.children) b.setAttribute("aria-pressed", b.dataset.id === h[0] ? "true" : "false");
+      still(h);
+      if (!animate) return;
+      const v = document.createElement("video");
+      v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute("aria-label", h[1] + ", animated model");
+      v.src = cdn + "videos/dota_react/heroes/renders/" + h[0] + (safari ? ".mov" : ".webm");
+      v.addEventListener("loadeddata", () => { pic.innerHTML = ""; pic.appendChild(v); v.play().catch(() => {}); });
+    }
+    for (const h of list) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "hero-btn"; b.dataset.id = h[0]; b.setAttribute("aria-pressed", "false");
+      b.innerHTML = '<img src="' + cdn + "images/dota_react/heroes/" + h[0] + '.png" alt="" width="256" height="144" loading="lazy" decoding="async"><span></span>';
+      b.querySelector("span").textContent = h[1];
+      b.addEventListener("click", () => pick(h, true));
+      roster.appendChild(b);
+    }
+    pick(list[0], false);
+  })();
+
+  // A small site icon on link chips.
+  const iconFiles = ["maps.google.com", "maps.apple.com", "apps.apple.com", "play.google.com", "wizzair.com"];
+  for (const link of document.querySelectorAll("a.chip")) {
+    if (link.querySelector(".ico")) continue;
+    const url = new URL(link.href);
+    let host = url.hostname.replace(/^www\./, "");
+    if (host === "google.com" && url.pathname.startsWith("/maps")) host = "maps.google.com";
+    if (!iconFiles.includes(host)) continue;
+    const img = new Image(32, 32);
+    img.className = "ico"; img.alt = ""; img.decoding = "async"; img.src = "media/icons/" + host + ".webp";
+    link.prepend(img);
+  }
+})();
+</script>
+</body>
+</html>
