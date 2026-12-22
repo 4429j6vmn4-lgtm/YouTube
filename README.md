@@ -1,8 +1,7 @@
-# ringovinc.com
+# Dino Ringov on YouTube
 
-Website of **Dino Ringov**, DJ and producer from Skopje: minimal, tech house and deep house.
+Landing page for the YouTube channel [@DinoRingovAI](https://www.youtube.com/@DinoRingovAI?sub_confirmation=1).
 
-- ▶ YouTube: [@DinoRingovAI](https://www.youtube.com/@DinoRingovAI?sub_confirmation=1) (full mixes and weekly Shorts)
-- 🎧 Mixcloud: [DinoRingov](https://www.mixcloud.com/DinoRingov/)
-- 🟢 Spotify: [Dino Ringov](https://open.spotify.com/user/31ercdslye23mspes3d7tsgtlfd4)
-- 🌐 Live site: https://ringovinc.com/
+Live: https://4429j6vmn4-lgtm.github.io/YouTube/
+
+The "Latest Shorts" list refreshes daily (GitHub Actions reads the channel RSS feed and redeploys).
