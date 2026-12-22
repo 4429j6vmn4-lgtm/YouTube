@@ -52,6 +52,8 @@
   .player button::after{content:"";width:78px;height:78px;border-radius:50%;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E") center/38px no-repeat;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:transform .15s}
   .player button:hover::after{transform:scale(1.06)}
 
+  .newmix{margin:0 0 12px;font-weight:650;display:flex;align-items:center;gap:10px}
+  .newmix span{background:var(--red);color:#fff;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
   .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .15s,transform .15s}
   .card:hover{border-color:#3a3f4b;transform:translateY(-2px)}
@@ -100,6 +102,7 @@
   </div>
 
   <section aria-label="Latest uploads">
+    <p class="newmix" id="newmix" hidden><span>New mix</span> <b id="newmix-title"></b></p>
     <div class="player" id="player">
       <button type="button" aria-label="Play the latest uploads" style="background-image:url('https://i.ytimg.com/vi/dx-_Jcbs2T8/hqdefault.jpg')"></button>
     </div>
@@ -107,7 +110,7 @@
 
   <section id="mixes">
     <h2>Full mixes <a href="https://www.youtube.com/@DinoRingovAI/videos" target="_blank" rel="noopener">All videos ↗</a></h2>
-    <div class="grid">
+    <div class="grid" id="mix-grid">
       <a class="card" href="https://www.youtube.com/watch?v=dx-_Jcbs2T8" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/dx-_Jcbs2T8/hqdefault.jpg" alt="" loading="lazy"><div><h3>Codify</h3><p>Full DJ mix</p></div></a>
       <a class="card" href="https://www.youtube.com/watch?v=9ndvdxiYTFc" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/9ndvdxiYTFc/hqdefault.jpg" alt="" loading="lazy"><div><h3>My Love</h3><p>Full DJ mix</p></div></a>
       <a class="card" href="https://www.youtube.com/watch?v=78yGaSgAwok" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/78yGaSgAwok/hqdefault.jpg" alt="" loading="lazy"><div><h3>Lunar Dance</h3><p>Full DJ mix</p></div></a>
@@ -142,9 +145,21 @@
 
 <script>
   // Load the YouTube player only when asked (keeps the page fast and cookie-free until then).
+  // featured.json is written by the "announce" tool when a new full mix is out.
+  var featured = null;
+  fetch('featured.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (f) {
+    if (!f || !/^[\w-]{11}$/.test(f.id)) return;
+    featured = f;
+    document.getElementById('newmix-title').textContent = f.title;
+    document.getElementById('newmix').hidden = false;
+    document.querySelector('#player button').style.backgroundImage = "url('https://i.ytimg.com/vi/" + f.id + "/hqdefault.jpg')";
+  }).catch(function () {});
+
   document.querySelector('#player button').addEventListener('click', function () {
     var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/videoseries?list=UUtir422oAKYpvXyFPSHQoRA&autoplay=1';
+    f.src = featured
+      ? 'https://www.youtube-nocookie.com/embed/' + featured.id + '?autoplay=1&rel=0'
+      : 'https://www.youtube-nocookie.com/embed/videoseries?list=UUtir422oAKYpvXyFPSHQoRA&autoplay=1';
     f.title = 'Dino Ringov – latest uploads';
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.allowFullscreen = true;
